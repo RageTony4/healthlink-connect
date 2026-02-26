@@ -10,6 +10,7 @@ import HospitalProfile from "./pages/HospitalProfile";
 import MyAppointments from "./pages/MyAppointments";
 import AdminDashboard from "./pages/AdminDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
+import RegisterHospital from "./pages/RegisterHospital";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
@@ -49,6 +50,7 @@ const AppRoutes = () => {
         <Route path="/" element={<Index />} />
         <Route path="/hospital/:id" element={<HospitalProfile />} />
         <Route path="/appointments" element={<MyAppointments />} />
+        <Route path="/register-hospital" element={<RegisterHospital />} />
         {isHospitalAdmin && <Route path="/admin" element={<AdminDashboard />} />}
         {isSuperAdmin && <Route path="/super-admin" element={<SuperAdminDashboard />} />}
         <Route path="/auth" element={<Navigate to="/" replace />} />
