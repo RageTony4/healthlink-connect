@@ -11,6 +11,10 @@ import MyAppointments from "./pages/MyAppointments";
 import AdminDashboard from "./pages/AdminDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import RegisterHospital from "./pages/RegisterHospital";
+import PatientOnboarding from "./pages/PatientOnboarding";
+import PatientDashboard from "./pages/PatientDashboard";
+import FindDoctors from "./pages/FindDoctors";
+import HospitalRankings from "./pages/HospitalRankings";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
@@ -32,9 +36,10 @@ const AppRoutes = () => {
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
-        {/* Allow browsing hospitals without login */}
         <Route path="/" element={<><TopNav /><Index /></>} />
         <Route path="/hospital/:id" element={<><TopNav /><HospitalProfile /></>} />
+        <Route path="/doctors" element={<><TopNav /><FindDoctors /></>} />
+        <Route path="/rankings" element={<><TopNav /><HospitalRankings /></>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
@@ -48,12 +53,16 @@ const AppRoutes = () => {
       <TopNav />
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/dashboard" element={<PatientDashboard />} />
+        <Route path="/onboarding" element={<PatientOnboarding />} />
         <Route path="/hospital/:id" element={<HospitalProfile />} />
+        <Route path="/doctors" element={<FindDoctors />} />
+        <Route path="/rankings" element={<HospitalRankings />} />
         <Route path="/appointments" element={<MyAppointments />} />
         <Route path="/register-hospital" element={<RegisterHospital />} />
         {isHospitalAdmin && <Route path="/admin" element={<AdminDashboard />} />}
         {isSuperAdmin && <Route path="/super-admin" element={<SuperAdminDashboard />} />}
-        <Route path="/auth" element={<Navigate to="/" replace />} />
+        <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
