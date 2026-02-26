@@ -4,14 +4,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp } from "lucide-react";
+import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
 const SuperAdminDashboard = () => {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"metrics" | "verification">("metrics");
+  const [tab, setTab] = useState<"metrics" | "verification" | "roles">("metrics");
+  const [roleSearch, setRoleSearch] = useState("");
 
   const { data: hospitals = [] } = useQuery({
     queryKey: ["sa-hospitals"],
@@ -45,7 +48,57 @@ const SuperAdminDashboard = () => {
     },
   });
 
+  const { data: usersWithRoles = [] } = useQuery({
+    queryKey: ["sa-users-roles", roleSearch],
+    queryFn: async () => {
+      let profilesQuery = supabase.from("profiles").select("user_id, full_name");
+      if (roleSearch.trim()) {
+        profilesQuery = profilesQuery.ilike("full_name", `%${roleSearch.trim()}%`);
+      }
+      const { data: profiles } = await profilesQuery.limit(50);
+      if (!profiles || profiles.length === 0) return [];
+
+      const userIds = profiles.map((p: any) => p.user_id);
+      const { data: roles } = await supabase.from("user_roles").select("user_id, role").in("user_id", userIds);
+
+      return profiles.map((p: any) => ({
+        user_id: p.user_id,
+        full_name: p.full_name || "Unnamed User",
+        roles: (roles || []).filter((r: any) => r.user_id === p.user_id).map((r: any) => r.role),
+      }));
+    },
+    enabled: tab === "roles",
+  });
+
   const verifiedCount = hospitals.filter((h: any) => h.verified).length;
+
+  const assignRole = async (userId: string, role: string) => {
+    const { error } = await supabase.from("user_roles").insert({ user_id: userId, role } as any);
+    if (error) {
+      if (error.code === "23505") {
+        toast({ title: "User already has this role", variant: "destructive" });
+      } else {
+        toast({ title: "Error assigning role", description: error.message, variant: "destructive" });
+      }
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ["sa-users-roles"] });
+    toast({ title: `Role "${role}" assigned successfully ✅` });
+  };
+
+  const removeRole = async (userId: string, role: string) => {
+    if (role === "patient") {
+      toast({ title: "Cannot remove patient role", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role as any);
+    if (error) {
+      toast({ title: "Error removing role", description: error.message, variant: "destructive" });
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ["sa-users-roles"] });
+    toast({ title: `Role "${role}" removed` });
+  };
 
   const approveHospital = async (ph: any) => {
     const { data: hospital } = await supabase.from("hospitals").insert({
@@ -76,6 +129,7 @@ const SuperAdminDashboard = () => {
   const sideItems = [
     { key: "metrics" as const, label: "Global Metrics", icon: BarChart3 },
     { key: "verification" as const, label: "Hospital Verification", icon: CheckCircle },
+    { key: "roles" as const, label: "User Roles", icon: Shield },
   ];
 
   return (
@@ -159,6 +213,76 @@ const SuperAdminDashboard = () => {
                             <TableCell className="text-right space-x-2">
                               <Button size="sm" onClick={() => approveHospital(ph)}><CheckCircle className="mr-1 h-4 w-4" /> Approve</Button>
                               <Button size="sm" variant="destructive" onClick={() => rejectHospital(ph)}><XCircle className="mr-1 h-4 w-4" /> Reject</Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+
+            {tab === "roles" && (
+              <>
+                <h2 className="text-xl font-bold text-foreground mb-4">User Role Management</h2>
+                <div className="mb-4 flex items-center gap-2 max-w-md">
+                  <Search className="h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search users by name..."
+                    value={roleSearch}
+                    onChange={(e) => setRoleSearch(e.target.value)}
+                    className="flex-1"
+                  />
+                </div>
+                <Card>
+                  <CardContent className="p-0">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>User Name</TableHead>
+                          <TableHead>Current Roles</TableHead>
+                          <TableHead className="text-right">Assign Role</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {usersWithRoles.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
+                              {roleSearch ? "No users found." : "Search for users to manage roles."}
+                            </TableCell>
+                          </TableRow>
+                        ) : usersWithRoles.map((user: any) => (
+                          <TableRow key={user.user_id}>
+                            <TableCell className="font-medium">{user.full_name}</TableCell>
+                            <TableCell>
+                              <div className="flex flex-wrap gap-1">
+                                {user.roles.map((role: string) => (
+                                  <Badge
+                                    key={role}
+                                    variant={role === "super_admin" ? "default" : role === "hospital_admin" ? "secondary" : "outline"}
+                                    className="cursor-pointer"
+                                    onClick={() => removeRole(user.user_id, role)}
+                                    title="Click to remove"
+                                  >
+                                    {role} ×
+                                  </Badge>
+                                ))}
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Select onValueChange={(val) => assignRole(user.user_id, val)}>
+                                <SelectTrigger className="w-[160px] ml-auto">
+                                  <SelectValue placeholder="Add role..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {(["patient", "hospital_admin", "super_admin"] as const)
+                                    .filter((r) => !user.roles.includes(r))
+                                    .map((r) => (
+                                      <SelectItem key={r} value={r}>{r}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                              </Select>
                             </TableCell>
                           </TableRow>
                         ))}
