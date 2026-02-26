@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart, CalendarIcon, LogIn, LogOut, User, Shield, Building2 } from "lucide-react";
+import { Heart, CalendarIcon, LogIn, LogOut, User, Shield, Building2, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { motion } from "framer-motion";
@@ -85,6 +85,9 @@ const TopNav = () => {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild className="sm:hidden">
                   <Link to="/appointments"><CalendarIcon className="mr-2 h-4 w-4" /> Appointments</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/register-hospital"><PlusCircle className="mr-2 h-4 w-4" /> Register Hospital</Link>
                 </DropdownMenuItem>
                 {isHospitalAdmin && (
                   <DropdownMenuItem asChild className="sm:hidden">
