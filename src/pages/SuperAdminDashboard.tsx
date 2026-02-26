@@ -48,14 +48,23 @@ const SuperAdminDashboard = () => {
   const verifiedCount = hospitals.filter((h: any) => h.verified).length;
 
   const approveHospital = async (ph: any) => {
-    await supabase.from("hospitals").insert({
+    const { data: hospital } = await supabase.from("hospitals").insert({
       name: ph.name, address: ph.address, location: ph.location,
       phone: ph.phone, email: ph.email, verified: true,
-    } as any);
+      admin_user_id: ph.submitted_by || null,
+    } as any).select("id").single();
+
+    if (ph.submitted_by) {
+      await supabase.from("user_roles").insert({
+        user_id: ph.submitted_by,
+        role: "hospital_admin" as any,
+      });
+    }
+
     await supabase.from("pending_hospitals").delete().eq("id", ph.id);
     queryClient.invalidateQueries({ queryKey: ["sa-pending"] });
     queryClient.invalidateQueries({ queryKey: ["sa-hospitals"] });
-    toast({ title: `${ph.name} Approved ✅` });
+    toast({ title: `${ph.name} Approved ✅`, description: ph.submitted_by ? "Hospital admin role assigned to submitter." : undefined });
   };
 
   const rejectHospital = async (ph: any) => {
