@@ -2,38 +2,56 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AppProvider, useApp } from "@/context/AppContext";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import TopNav from "@/components/TopNav";
 import Index from "./pages/Index";
 import HospitalProfile from "./pages/HospitalProfile";
 import MyAppointments from "./pages/MyAppointments";
 import AdminDashboard from "./pages/AdminDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
+import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import { Loader2 } from "lucide-react";
 
 const queryClient = new QueryClient();
 
 const AppRoutes = () => {
-  const { role } = useApp();
+  const { user, loading, roles } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/auth" element={<Auth />} />
+        {/* Allow browsing hospitals without login */}
+        <Route path="/" element={<><TopNav /><Index /></>} />
+        <Route path="/hospital/:id" element={<><TopNav /><HospitalProfile /></>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  const isHospitalAdmin = roles.includes("hospital_admin");
+  const isSuperAdmin = roles.includes("super_admin");
 
   return (
     <>
       <TopNav />
       <Routes>
-        {role === "patient" && (
-          <>
-            <Route path="/" element={<Index />} />
-            <Route path="/hospital/:id" element={<HospitalProfile />} />
-            <Route path="/appointments" element={<MyAppointments />} />
-          </>
-        )}
-        {role === "hospital-admin" && (
-          <Route path="*" element={<AdminDashboard />} />
-        )}
-        {role === "super-admin" && (
-          <Route path="*" element={<SuperAdminDashboard />} />
-        )}
+        <Route path="/" element={<Index />} />
+        <Route path="/hospital/:id" element={<HospitalProfile />} />
+        <Route path="/appointments" element={<MyAppointments />} />
+        {isHospitalAdmin && <Route path="/admin" element={<AdminDashboard />} />}
+        {isSuperAdmin && <Route path="/super-admin" element={<SuperAdminDashboard />} />}
+        <Route path="/auth" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
@@ -45,11 +63,11 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <AppProvider>
+      <AuthProvider>
         <BrowserRouter>
           <AppRoutes />
         </BrowserRouter>
-      </AppProvider>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

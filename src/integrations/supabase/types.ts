@@ -14,16 +14,273 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      appointments: {
+        Row: {
+          created_at: string
+          date: string
+          hospital_id: string
+          id: string
+          patient_name: string
+          service: string
+          status: string
+          time: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          hospital_id: string
+          id?: string
+          patient_name: string
+          service: string
+          status?: string
+          time: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          hospital_id?: string
+          id?: string
+          patient_name?: string
+          service?: string
+          status?: string
+          time?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctors: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          hospital_id: string
+          id: string
+          name: string
+          qualifications: string
+          specialty: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          hospital_id: string
+          id?: string
+          name: string
+          qualifications?: string
+          specialty: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          hospital_id?: string
+          id?: string
+          name?: string
+          qualifications?: string
+          specialty?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctors_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospitals: {
+        Row: {
+          address: string
+          admin_user_id: string | null
+          created_at: string
+          email: string
+          has_er: boolean
+          has_lab: boolean
+          has_maternity: boolean
+          has_pharmacy: boolean
+          id: string
+          location: string
+          name: string
+          operating_hours: string
+          phone: string
+          updated_at: string
+          verified: boolean
+        }
+        Insert: {
+          address: string
+          admin_user_id?: string | null
+          created_at?: string
+          email: string
+          has_er?: boolean
+          has_lab?: boolean
+          has_maternity?: boolean
+          has_pharmacy?: boolean
+          id?: string
+          location: string
+          name: string
+          operating_hours?: string
+          phone: string
+          updated_at?: string
+          verified?: boolean
+        }
+        Update: {
+          address?: string
+          admin_user_id?: string | null
+          created_at?: string
+          email?: string
+          has_er?: boolean
+          has_lab?: boolean
+          has_maternity?: boolean
+          has_pharmacy?: boolean
+          id?: string
+          location?: string
+          name?: string
+          operating_hours?: string
+          phone?: string
+          updated_at?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
+      pending_hospitals: {
+        Row: {
+          address: string
+          created_at: string
+          email: string
+          id: string
+          location: string
+          name: string
+          phone: string
+          submitted_by: string | null
+          submitted_date: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          email: string
+          id?: string
+          location: string
+          name: string
+          phone: string
+          submitted_by?: string | null
+          submitted_date?: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          email?: string
+          id?: string
+          location?: string
+          name?: string
+          phone?: string
+          submitted_by?: string | null
+          submitted_date?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          category: string
+          created_at: string
+          fee: number
+          hospital_id: string
+          id: string
+          name: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          fee?: number
+          hospital_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          fee?: number
+          hospital_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "patient" | "hospital_admin" | "super_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +407,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["patient", "hospital_admin", "super_admin"],
+    },
   },
 } as const
