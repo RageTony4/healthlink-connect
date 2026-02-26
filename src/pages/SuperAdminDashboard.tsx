@@ -7,13 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield } from "lucide-react";
+import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
 const SuperAdminDashboard = () => {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"metrics" | "verification" | "roles">("metrics");
+  const [tab, setTab] = useState<"metrics" | "verification" | "roles" | "hospitals">("metrics");
   const [roleSearch, setRoleSearch] = useState("");
 
   const { data: hospitals = [] } = useQuery({
@@ -126,8 +126,29 @@ const SuperAdminDashboard = () => {
     toast({ title: `${ph.name} Rejected` });
   };
 
+  const deleteHospital = async (hospital: any) => {
+    if (!window.confirm(`Are you sure you want to permanently remove "${hospital.name}"? This will also delete all associated doctors, services, appointments, and reviews.`)) return;
+
+    // Delete related records first, then the hospital
+    await supabase.from("doctors").delete().eq("hospital_id", hospital.id);
+    await supabase.from("services").delete().eq("hospital_id", hospital.id);
+    await supabase.from("appointments").delete().eq("hospital_id", hospital.id);
+    await supabase.from("hospital_reviews").delete().eq("hospital_id", hospital.id);
+    const { error } = await supabase.from("hospitals").delete().eq("id", hospital.id);
+
+    if (error) {
+      toast({ title: "Error removing hospital", description: error.message, variant: "destructive" });
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ["sa-hospitals"] });
+    queryClient.invalidateQueries({ queryKey: ["sa-doctors"] });
+    queryClient.invalidateQueries({ queryKey: ["sa-appointments-count"] });
+    toast({ title: `"${hospital.name}" has been removed` });
+  };
+
   const sideItems = [
     { key: "metrics" as const, label: "Global Metrics", icon: BarChart3 },
+    { key: "hospitals" as const, label: "Manage Hospitals", icon: Building2 },
     { key: "verification" as const, label: "Hospital Verification", icon: CheckCircle },
     { key: "roles" as const, label: "User Roles", icon: Shield },
   ];
@@ -190,6 +211,47 @@ const SuperAdminDashboard = () => {
               </>
             )}
 
+            {tab === "hospitals" && (
+              <>
+                <h2 className="text-xl font-bold text-foreground mb-4">Manage Hospitals</h2>
+                <Card>
+                  <CardContent className="p-0">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Location</TableHead>
+                          <TableHead>Email</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {hospitals.length === 0 ? (
+                          <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No hospitals found.</TableCell></TableRow>
+                        ) : hospitals.map((h: any) => (
+                          <TableRow key={h.id}>
+                            <TableCell className="font-medium">{h.name}</TableCell>
+                            <TableCell>{h.location}</TableCell>
+                            <TableCell className="text-sm">{h.email}</TableCell>
+                            <TableCell>
+                              <Badge variant={h.verified ? "default" : "outline"}>
+                                {h.verified ? "Verified" : "Unverified"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button size="sm" variant="destructive" onClick={() => deleteHospital(h)}>
+                                <Trash2 className="mr-1 h-4 w-4" /> Remove
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
+              </>
+            )}
             {tab === "verification" && (
               <>
                 <h2 className="text-xl font-bold text-foreground mb-4">Hospital Verification</h2>
