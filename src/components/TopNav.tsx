@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart, CalendarIcon, LogIn, LogOut, User, Shield, Building2, PlusCircle } from "lucide-react";
+import { Heart, CalendarIcon, LogIn, LogOut, User, Shield, Building2, PlusCircle, Search, Trophy, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { motion } from "framer-motion";
@@ -35,9 +35,27 @@ const TopNav = () => {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" asChild className="hidden md:flex">
+            <Link to="/doctors" className="flex items-center gap-1.5">
+              <Search className="h-4 w-4" />
+              <span>Doctors</span>
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild className="hidden md:flex">
+            <Link to="/rankings" className="flex items-center gap-1.5">
+              <Trophy className="h-4 w-4" />
+              <span>Rankings</span>
+            </Link>
+          </Button>
           {user && (
             <>
+              <Button variant="ghost" size="sm" asChild className="hidden sm:flex">
+                <Link to="/dashboard" className="flex items-center gap-1.5">
+                  <LayoutDashboard className="h-4 w-4" />
+                  <span>Dashboard</span>
+                </Link>
+              </Button>
               <Button variant="ghost" size="sm" asChild className="hidden sm:flex">
                 <Link to="/appointments" className="flex items-center gap-1.5">
                   <CalendarIcon className="h-4 w-4" />
@@ -83,11 +101,23 @@ const TopNav = () => {
                   <p className="text-xs text-muted-foreground">{user.email}</p>
                 </div>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild className="sm:hidden">
                   <Link to="/appointments"><CalendarIcon className="mr-2 h-4 w-4" /> Appointments</Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild className="md:hidden">
+                  <Link to="/doctors"><Search className="mr-2 h-4 w-4" /> Find Doctors</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="md:hidden">
+                  <Link to="/rankings"><Trophy className="mr-2 h-4 w-4" /> Rankings</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/register-hospital"><PlusCircle className="mr-2 h-4 w-4" /> Register Hospital</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/onboarding"><User className="mr-2 h-4 w-4" /> Health Profile</Link>
                 </DropdownMenuItem>
                 {isHospitalAdmin && (
                   <DropdownMenuItem asChild className="sm:hidden">
@@ -99,7 +129,7 @@ const TopNav = () => {
                     <Link to="/super-admin"><Shield className="mr-2 h-4 w-4" /> Super Admin</Link>
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuSeparator className="sm:hidden" />
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={signOut} className="text-destructive">
                   <LogOut className="mr-2 h-4 w-4" /> Sign out
                 </DropdownMenuItem>
