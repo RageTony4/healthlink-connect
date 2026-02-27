@@ -9,6 +9,7 @@ export interface HospitalWithDetails {
   phone: string;
   email: string;
   operating_hours: string;
+  website_url: string;
   verified: boolean;
   has_er: boolean;
   has_maternity: boolean;
@@ -17,6 +18,7 @@ export interface HospitalWithDetails {
   admin_user_id: string | null;
   services: { id: string; name: string; category: string; fee: number }[];
   doctors: { id: string; name: string; specialty: string; qualifications: string; avatar_url: string | null }[];
+  images: { id: string; image_url: string; caption: string }[];
 }
 
 export const useHospitals = () => {
@@ -32,15 +34,17 @@ export const useHospitals = () => {
 
       const ids = (hospitals || []).map((h: any) => h.id);
 
-      const [servicesRes, doctorsRes] = await Promise.all([
+      const [servicesRes, doctorsRes, imagesRes] = await Promise.all([
         supabase.from("services").select("*").in("hospital_id", ids),
         supabase.from("doctors").select("*").in("hospital_id", ids),
+        supabase.from("hospital_images").select("*").in("hospital_id", ids),
       ]);
 
       return (hospitals || []).map((h: any) => ({
         ...h,
         services: (servicesRes.data || []).filter((s: any) => s.hospital_id === h.id),
         doctors: (doctorsRes.data || []).filter((d: any) => d.hospital_id === h.id),
+        images: (imagesRes.data || []).filter((i: any) => i.hospital_id === h.id),
       }));
     },
   });
@@ -58,15 +62,17 @@ export const useHospital = (id: string) => {
 
       if (error || !hospital) return null;
 
-      const [servicesRes, doctorsRes] = await Promise.all([
+      const [servicesRes, doctorsRes, imagesRes] = await Promise.all([
         supabase.from("services").select("*").eq("hospital_id", id),
         supabase.from("doctors").select("*").eq("hospital_id", id),
+        supabase.from("hospital_images").select("*").eq("hospital_id", id).order("created_at", { ascending: false }),
       ]);
 
       return {
         ...(hospital as any),
         services: servicesRes.data || [],
         doctors: doctorsRes.data || [],
+        images: imagesRes.data || [],
       };
     },
     enabled: !!id,

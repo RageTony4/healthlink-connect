@@ -20,7 +20,7 @@ import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, MapPin, Phone, Mail, Clock, Stethoscope, CalendarIcon,
-  User, GraduationCap, Wallet, Siren, Baby, FlaskConical, Pill, CheckCircle,
+  User, GraduationCap, Wallet, Siren, Baby, FlaskConical, Pill, CheckCircle, Globe, ImageIcon, ExternalLink,
 } from "lucide-react";
 
 const times = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"];
@@ -123,6 +123,16 @@ const HospitalProfile = () => {
               <div className="mt-3 space-y-1.5 text-sm text-muted-foreground">
                 <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary/60" /> {hospital.address}</p>
                 <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary/60" /> {hospital.operating_hours}</p>
+                {hospital.website_url && (
+                  <a
+                    href={hospital.website_url.startsWith("http") ? hospital.website_url : `https://${hospital.website_url}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-primary hover:underline"
+                  >
+                    <Globe className="h-4 w-4" /> {hospital.website_url} <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
               </div>
               {featureIcons.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -152,6 +162,9 @@ const HospitalProfile = () => {
           <TabsList className="w-full justify-start bg-muted/50">
             <TabsTrigger value="services"><Wallet className="mr-1.5 h-4 w-4" /> Services & Fees</TabsTrigger>
             <TabsTrigger value="staff"><Stethoscope className="mr-1.5 h-4 w-4" /> Staff Directory</TabsTrigger>
+            {hospital.images.length > 0 && (
+              <TabsTrigger value="gallery"><ImageIcon className="mr-1.5 h-4 w-4" /> Photos</TabsTrigger>
+            )}
             <TabsTrigger value="contact"><Phone className="mr-1.5 h-4 w-4" /> Contact</TabsTrigger>
           </TabsList>
 
@@ -204,6 +217,32 @@ const HospitalProfile = () => {
               ))}
             </div>
           </TabsContent>
+
+          {hospital.images.length > 0 && (
+            <TabsContent value="gallery">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {hospital.images.map((img, i) => (
+                  <motion.div key={img.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.08 }}>
+                    <Card className="overflow-hidden">
+                      <div className="aspect-video">
+                        <img
+                          src={img.image_url}
+                          alt={img.caption || "Hospital facility"}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      </div>
+                      {img.caption && (
+                        <CardContent className="p-3">
+                          <p className="text-sm text-muted-foreground">{img.caption}</p>
+                        </CardContent>
+                      )}
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </TabsContent>
+          )}
 
           <TabsContent value="contact">
             <Card className="mt-4">
