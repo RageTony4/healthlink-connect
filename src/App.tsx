@@ -18,7 +18,9 @@ import HospitalRankings from "./pages/HospitalRankings";
 import FeeEstimator from "./pages/FeeEstimator";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
+import Messages from "./pages/Messages";
 import NotFound from "./pages/NotFound";
+import ChatWidget from "./components/chat/ChatWidget";
 import { Loader2 } from "lucide-react";
 
 const queryClient = new QueryClient();
@@ -55,6 +57,7 @@ const AppRoutes = () => {
   return (
     <>
       <TopNav />
+      <ChatWidget />
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/dashboard" element={<PatientDashboard />} />
@@ -64,6 +67,7 @@ const AppRoutes = () => {
         <Route path="/rankings" element={<HospitalRankings />} />
         <Route path="/fee-estimator" element={<FeeEstimator />} />
         <Route path="/appointments" element={<MyAppointments />} />
+        <Route path="/messages" element={<Messages />} />
         <Route path="/register-hospital" element={<RegisterHospital />} />
         {isHospitalAdmin && <Route path="/admin" element={<AdminDashboard />} />}
         {isSuperAdmin && <Route path="/super-admin" element={<SuperAdminDashboard />} />}
