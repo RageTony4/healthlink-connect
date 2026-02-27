@@ -9,13 +9,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2 } from "lucide-react";
+import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2, ImageIcon, Globe } from "lucide-react";
 import { motion } from "framer-motion";
+import HospitalImageUpload from "@/components/admin/HospitalImageUpload";
 
 const AdminDashboard = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"profile" | "services" | "staff" | "appointments">("profile");
+  const [tab, setTab] = useState<"profile" | "services" | "staff" | "appointments" | "gallery">("profile");
 
   // Fetch hospital for this admin
   const { data: hospital } = useQuery({
@@ -60,6 +61,7 @@ const AdminDashboard = () => {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [hours, setHours] = useState("");
+  const [websiteUrl, setWebsiteUrl] = useState("");
   const [profileLoaded, setProfileLoaded] = useState(false);
 
   if (hospital && !profileLoaded) {
@@ -68,6 +70,7 @@ const AdminDashboard = () => {
     setPhone((hospital as any).phone);
     setEmail((hospital as any).email);
     setHours((hospital as any).operating_hours);
+    setWebsiteUrl((hospital as any).website_url || "");
     setProfileLoaded(true);
   }
 
@@ -99,7 +102,7 @@ const AdminDashboard = () => {
   }
 
   const handleSaveProfile = async () => {
-    await supabase.from("hospitals").update({ name, address, phone, email, operating_hours: hours } as any).eq("id", hospital.id);
+    await supabase.from("hospitals").update({ name, address, phone, email, operating_hours: hours, website_url: websiteUrl } as any).eq("id", hospital.id);
     queryClient.invalidateQueries({ queryKey: ["admin-hospital"] });
     toast({ title: "Profile Updated ✅" });
   };
@@ -152,6 +155,7 @@ const AdminDashboard = () => {
     { key: "services" as const, label: "Services & Fees", icon: Stethoscope },
     { key: "staff" as const, label: "Staff Roster", icon: Users },
     { key: "appointments" as const, label: "Appointments Desk", icon: CalendarIcon },
+    { key: "gallery" as const, label: "Photos & Media", icon: ImageIcon },
   ];
 
   return (
@@ -196,6 +200,10 @@ const AdminDashboard = () => {
                   <div><label className="text-sm font-semibold">Phone</label><Input value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1" /></div>
                   <div><label className="text-sm font-semibold">Email</label><Input value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1" /></div>
                   <div><label className="text-sm font-semibold">Operating Hours</label><Input value={hours} onChange={(e) => setHours(e.target.value)} className="mt-1" /></div>
+                  <div>
+                    <label className="text-sm font-semibold flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" /> Website URL</label>
+                    <Input value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="https://www.yourhospital.com" className="mt-1" />
+                  </div>
                   <Button onClick={handleSaveProfile} className="font-semibold"><Save className="mr-2 h-4 w-4" /> Save Changes</Button>
                 </CardContent>
               </Card>
@@ -256,6 +264,13 @@ const AdminDashboard = () => {
                     </Card>
                   ))}
                 </div>
+              </>
+            )}
+
+            {tab === "gallery" && (
+              <>
+                <h2 className="text-xl font-bold text-foreground mb-4">Hospital Photos & Facilities</h2>
+                <HospitalImageUpload hospitalId={hospital.id} />
               </>
             )}
 

@@ -227,6 +227,38 @@ export type Database = {
           },
         ]
       }
+      hospital_images: {
+        Row: {
+          caption: string | null
+          created_at: string
+          hospital_id: string
+          id: string
+          image_url: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          hospital_id: string
+          id?: string
+          image_url: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          hospital_id?: string
+          id?: string
+          image_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_images_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hospital_reviews: {
         Row: {
           comment: string | null
@@ -279,6 +311,7 @@ export type Database = {
           phone: string
           updated_at: string
           verified: boolean
+          website_url: string | null
         }
         Insert: {
           address: string
@@ -296,6 +329,7 @@ export type Database = {
           phone: string
           updated_at?: string
           verified?: boolean
+          website_url?: string | null
         }
         Update: {
           address?: string
@@ -313,6 +347,7 @@ export type Database = {
           phone?: string
           updated_at?: string
           verified?: boolean
+          website_url?: string | null
         }
         Relationships: []
       }
