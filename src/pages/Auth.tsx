@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { toast } from "@/hooks/use-toast";
 import { Heart, Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { z } from "zod";
+import { logActivity, LOG_ACTIONS } from "@/hooks/useActivityLog";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
@@ -55,7 +56,11 @@ const Auth = () => {
     }
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) toast({ title: "Login failed", description: error.message, variant: "destructive" });
+    if (error) {
+      toast({ title: "Login failed", description: error.message, variant: "destructive" });
+    } else {
+      logActivity(LOG_ACTIONS.USER_LOGIN, "Signed in to the platform");
+    }
     setLoading(false);
   };
 

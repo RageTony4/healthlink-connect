@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { CalendarIcon, Clock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { logActivity, LOG_ACTIONS } from "@/hooks/useActivityLog";
 
 interface DoctorBookingDialogProps {
   open: boolean;
@@ -78,6 +79,7 @@ const DoctorBookingDialog = ({ open, onOpenChange, doctor }: DoctorBookingDialog
       return;
     }
 
+    logActivity(LOG_ACTIONS.APPOINTMENT_CREATED, `Booked appointment with Dr. ${doctor.name} at ${doctor.hospitalName}`, { doctor_name: doctor.name, hospital: doctor.hospitalName });
     toast({ title: "Booking Confirmed! ✅", description: `Your appointment with ${doctor.name} is booked.` });
     onOpenChange(false);
     setBookDate(undefined);

@@ -7,14 +7,16 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield, Trash2 } from "lucide-react";
+import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield, Trash2, ScrollText } from "lucide-react";
 import SuperAdminAnalytics from "@/components/SuperAdminAnalytics";
+import ActivityLogPanel from "@/components/ActivityLogPanel";
+import { logActivity, LOG_ACTIONS } from "@/hooks/useActivityLog";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
 const SuperAdminDashboard = () => {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"metrics" | "verification" | "roles" | "hospitals">("metrics");
+  const [tab, setTab] = useState<"metrics" | "verification" | "roles" | "hospitals" | "logs">("metrics");
   const [roleSearch, setRoleSearch] = useState("");
 
   const { data: hospitals = [] } = useQuery({
@@ -84,6 +86,7 @@ const SuperAdminDashboard = () => {
       return;
     }
     queryClient.invalidateQueries({ queryKey: ["sa-users-roles"] });
+    logActivity(LOG_ACTIONS.ROLE_ASSIGNED, `Assigned role "${role}" to a user`, { target_user_id: userId, role });
     toast({ title: `Role "${role}" assigned successfully ✅` });
   };
 
@@ -98,6 +101,7 @@ const SuperAdminDashboard = () => {
       return;
     }
     queryClient.invalidateQueries({ queryKey: ["sa-users-roles"] });
+    logActivity(LOG_ACTIONS.ROLE_REMOVED, `Removed role "${role}" from a user`, { target_user_id: userId, role });
     toast({ title: `Role "${role}" removed` });
   };
 
@@ -118,12 +122,14 @@ const SuperAdminDashboard = () => {
     await supabase.from("pending_hospitals").delete().eq("id", ph.id);
     queryClient.invalidateQueries({ queryKey: ["sa-pending"] });
     queryClient.invalidateQueries({ queryKey: ["sa-hospitals"] });
+    logActivity(LOG_ACTIONS.HOSPITAL_APPROVED, `Approved hospital "${ph.name}"`, { hospital_name: ph.name });
     toast({ title: `${ph.name} Approved ✅`, description: ph.submitted_by ? "Hospital admin role assigned to submitter." : undefined });
   };
 
   const rejectHospital = async (ph: any) => {
     await supabase.from("pending_hospitals").delete().eq("id", ph.id);
     queryClient.invalidateQueries({ queryKey: ["sa-pending"] });
+    logActivity(LOG_ACTIONS.HOSPITAL_REJECTED, `Rejected hospital "${ph.name}"`, { hospital_name: ph.name });
     toast({ title: `${ph.name} Rejected` });
   };
 
@@ -144,6 +150,7 @@ const SuperAdminDashboard = () => {
     queryClient.invalidateQueries({ queryKey: ["sa-hospitals"] });
     queryClient.invalidateQueries({ queryKey: ["sa-doctors"] });
     queryClient.invalidateQueries({ queryKey: ["sa-appointments-count"] });
+    logActivity(LOG_ACTIONS.HOSPITAL_DELETED, `Removed hospital "${hospital.name}"`, { hospital_name: hospital.name });
     toast({ title: `"${hospital.name}" has been removed` });
   };
 
@@ -152,6 +159,7 @@ const SuperAdminDashboard = () => {
     { key: "hospitals" as const, label: "Manage Hospitals", icon: Building2 },
     { key: "verification" as const, label: "Hospital Verification", icon: CheckCircle },
     { key: "roles" as const, label: "User Roles", icon: Shield },
+    { key: "logs" as const, label: "Activity Logs", icon: ScrollText },
   ];
 
   return (
@@ -332,6 +340,8 @@ const SuperAdminDashboard = () => {
                 </Card>
               </>
             )}
+
+            {tab === "logs" && <ActivityLogPanel />}
           </motion.div>
         </main>
       </div>
