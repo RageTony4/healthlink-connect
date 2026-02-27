@@ -4,11 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { motion } from "framer-motion";
-import { Search, Stethoscope, Building2, MapPin, User } from "lucide-react";
+import { Search, Stethoscope, Building2, MapPin, User, CalendarIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import DoctorBookingDialog from "@/components/DoctorBookingDialog";
 
 const FindDoctors = () => {
   const { data: hospitals = [], isLoading } = useHospitals();
@@ -16,6 +18,9 @@ const FindDoctors = () => {
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("all");
   const [location, setLocation] = useState("all");
+  const [bookingDoctor, setBookingDoctor] = useState<{
+    id: string; name: string; specialty: string; hospitalId: string; hospitalName: string;
+  } | null>(null);
 
   const allDoctors = useMemo(() =>
     hospitals.flatMap((h) =>
@@ -100,16 +105,16 @@ const FindDoctors = () => {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((d, i) => (
               <motion.div key={`${d.id}-${d.hospitalId}`} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
-                <Card className="cursor-pointer hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 transition-all hover:border-primary/20" onClick={() => navigate(`/hospital/${d.hospitalId}`)}>
+                <Card className="hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 transition-all hover:border-primary/20">
                   <CardContent className="p-5">
                     <div className="flex items-start gap-4">
-                      <Avatar className="h-12 w-12 shrink-0">
+                      <Avatar className="h-12 w-12 shrink-0 cursor-pointer" onClick={() => navigate(`/hospital/${d.hospitalId}`)}>
                         <AvatarFallback className="bg-primary/10 text-primary font-semibold">
                           {d.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-foreground truncate">{d.name}</h3>
+                        <h3 className="font-bold text-foreground truncate cursor-pointer hover:text-primary transition-colors" onClick={() => navigate(`/hospital/${d.hospitalId}`)}>{d.name}</h3>
                         <Badge variant="outline" className="mt-1 bg-primary/5 text-primary border-primary/20 text-xs">
                           {d.specialty}
                         </Badge>
@@ -125,6 +130,19 @@ const FindDoctors = () => {
                       <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
                       <span className="truncate">{d.hospitalLocation}</span>
                     </div>
+                    <Button
+                      size="sm"
+                      className="w-full mt-3 font-semibold"
+                      onClick={() => setBookingDoctor({
+                        id: d.id,
+                        name: d.name,
+                        specialty: d.specialty,
+                        hospitalId: d.hospitalId,
+                        hospitalName: d.hospitalName,
+                      })}
+                    >
+                      <CalendarIcon className="mr-1.5 h-3.5 w-3.5" /> Book Appointment
+                    </Button>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -132,6 +150,13 @@ const FindDoctors = () => {
           </div>
         )}
       </div>
+      {bookingDoctor && (
+        <DoctorBookingDialog
+          open={!!bookingDoctor}
+          onOpenChange={(open) => !open && setBookingDoctor(null)}
+          doctor={bookingDoctor}
+        />
+      )}
     </main>
   );
 };
