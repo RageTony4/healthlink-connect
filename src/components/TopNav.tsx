@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart, CalendarIcon, LogIn, LogOut, User, Shield, Building2, PlusCircle, Search, Trophy, LayoutDashboard, Calculator } from "lucide-react";
+import { Heart, CalendarIcon, LogIn, LogOut, User, Shield, Building2, PlusCircle, Search, Trophy, LayoutDashboard, Calculator, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { motion } from "framer-motion";
@@ -66,6 +66,12 @@ const TopNav = () => {
                 <Link to="/appointments" className="flex items-center gap-1.5">
                   <CalendarIcon className="h-4 w-4" />
                   <span>Appointments</span>
+                </Link>
+              </Button>
+              <Button variant="ghost" size="sm" asChild className="hidden sm:flex">
+                <Link to="/messages" className="flex items-center gap-1.5">
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Messages</span>
                 </Link>
               </Button>
               {isHospitalAdmin && (
