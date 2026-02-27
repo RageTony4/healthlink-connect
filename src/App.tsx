@@ -15,6 +15,7 @@ import PatientOnboarding from "./pages/PatientOnboarding";
 import PatientDashboard from "./pages/PatientDashboard";
 import FindDoctors from "./pages/FindDoctors";
 import HospitalRankings from "./pages/HospitalRankings";
+import FeeEstimator from "./pages/FeeEstimator";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
@@ -40,6 +41,7 @@ const AppRoutes = () => {
         <Route path="/hospital/:id" element={<><TopNav /><HospitalProfile /></>} />
         <Route path="/doctors" element={<><TopNav /><FindDoctors /></>} />
         <Route path="/rankings" element={<><TopNav /><HospitalRankings /></>} />
+        <Route path="/fee-estimator" element={<><TopNav /><FeeEstimator /></>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
@@ -58,6 +60,7 @@ const AppRoutes = () => {
         <Route path="/hospital/:id" element={<HospitalProfile />} />
         <Route path="/doctors" element={<FindDoctors />} />
         <Route path="/rankings" element={<HospitalRankings />} />
+        <Route path="/fee-estimator" element={<FeeEstimator />} />
         <Route path="/appointments" element={<MyAppointments />} />
         <Route path="/register-hospital" element={<RegisterHospital />} />
         {isHospitalAdmin && <Route path="/admin" element={<AdminDashboard />} />}
