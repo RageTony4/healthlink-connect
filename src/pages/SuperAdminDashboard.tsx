@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield, Trash2 } from "lucide-react";
+import SuperAdminAnalytics from "@/components/SuperAdminAnalytics";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
@@ -186,30 +187,7 @@ const SuperAdminDashboard = () => {
 
         <main className="flex-1 p-4 md:p-8">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {tab === "metrics" && (
-              <>
-                <h2 className="text-xl font-bold text-foreground mb-6">Platform Overview</h2>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {[
-                    { icon: Building2, color: "text-primary", bg: "bg-primary/10", value: verifiedCount, label: "Verified Hospitals" },
-                    { icon: Users, color: "text-success", bg: "bg-success/10", value: doctors.length, label: "Listed Doctors" },
-                    { icon: CalendarIcon, color: "text-primary", bg: "bg-primary/10", value: appointmentCount, label: "Total Bookings" },
-                    { icon: TrendingUp, color: "text-success", bg: "bg-success/10", value: pendingHospitals.length, label: "Pending Applications" },
-                  ].map(({ icon: Icon, color, bg, value, label }) => (
-                    <Card key={label} className="overflow-hidden">
-                      <div className="h-1 gradient-primary" />
-                      <CardContent className="p-6 flex items-center gap-4">
-                        <div className={`rounded-xl ${bg} p-3`}><Icon className={`h-6 w-6 ${color}`} /></div>
-                        <div>
-                          <p className="text-2xl font-bold text-foreground">{value}</p>
-                          <p className="text-sm text-muted-foreground">{label}</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </>
-            )}
+            {tab === "metrics" && <SuperAdminAnalytics />}
 
             {tab === "hospitals" && (
               <>
