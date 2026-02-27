@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           created_at: string
           date: string
+          doctor_id: string | null
           hospital_id: string
           id: string
           patient_name: string
@@ -29,6 +30,7 @@ export type Database = {
         Insert: {
           created_at?: string
           date: string
+          doctor_id?: string | null
           hospital_id: string
           id?: string
           patient_name: string
@@ -40,6 +42,7 @@ export type Database = {
         Update: {
           created_at?: string
           date?: string
+          doctor_id?: string | null
           hospital_id?: string
           id?: string
           patient_name?: string
@@ -50,10 +53,58 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "appointments_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "appointments_hospital_id_fkey"
             columns: ["hospital_id"]
             isOneToOne: false
             referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctor_availability: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          doctor_id: string
+          end_time: string
+          id: string
+          is_available: boolean
+          slot_duration_minutes: number
+          start_time: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          doctor_id: string
+          end_time: string
+          id?: string
+          is_available?: boolean
+          slot_duration_minutes?: number
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          doctor_id?: string
+          end_time?: string
+          id?: string
+          is_available?: boolean
+          slot_duration_minutes?: number
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_availability_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
             referencedColumns: ["id"]
           },
         ]
