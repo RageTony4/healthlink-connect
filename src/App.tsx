@@ -17,6 +17,7 @@ import FindDoctors from "./pages/FindDoctors";
 import HospitalRankings from "./pages/HospitalRankings";
 import FeeEstimator from "./pages/FeeEstimator";
 import Auth from "./pages/Auth";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
 
@@ -37,6 +38,7 @@ const AppRoutes = () => {
     return (
       <Routes>
         <Route path="/auth" element={<Auth />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/" element={<><TopNav /><Index /></>} />
         <Route path="/hospital/:id" element={<><TopNav /><HospitalProfile /></>} />
         <Route path="/doctors" element={<><TopNav /><FindDoctors /></>} />
