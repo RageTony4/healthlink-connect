@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
 import { Building2, MapPin, Phone, Mail, ArrowLeft, Loader2 } from "lucide-react";
+import { logActivity, LOG_ACTIONS } from "@/hooks/useActivityLog";
 import { motion } from "framer-motion";
 import { z } from "zod";
 
@@ -60,6 +61,7 @@ const RegisterHospital = () => {
       toast({ title: "Submission failed", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Hospital submitted for review ✅", description: "A super admin will review your application shortly." });
+      logActivity(LOG_ACTIONS.HOSPITAL_REGISTERED, `Submitted "${form.name}" for review`, { hospital_name: form.name });
       navigate("/");
     }
   };

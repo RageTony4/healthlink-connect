@@ -9,6 +9,7 @@ import { CalendarIcon, Clock, Building2, Activity, TrendingUp, Heart, Stethoscop
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, CartesianGrid } from "recharts";
+import UserActivityLog from "@/components/UserActivityLog";
 
 const COLORS = ["hsl(221,83%,53%)", "hsl(160,84%,39%)", "hsl(0,84%,60%)", "hsl(45,93%,47%)", "hsl(280,67%,50%)"];
 
@@ -227,6 +228,11 @@ const PatientDashboard = () => {
               )}
             </CardContent>
           </Card>
+        </motion.div>
+
+        {/* Activity Log */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="mt-6">
+          <UserActivityLog />
         </motion.div>
       </div>
     </main>
