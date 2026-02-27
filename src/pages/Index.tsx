@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, MapPin, Stethoscope, Wallet, Heart, Shield, Activity, TrendingUp } from "lucide-react";
+import { Search, MapPin, Stethoscope, Wallet, Heart, Shield, Activity, TrendingUp, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,6 +18,7 @@ const Index = () => {
   const [specialty, setSpecialty] = useState("all");
   const [maxFee, setMaxFee] = useState([50000]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [myLocation, setMyLocation] = useState("all");
 
   const filtered = hospitals.filter((h) => {
     const matchSearch = h.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -26,7 +27,8 @@ const Index = () => {
     const matchSpecialty = specialty === "all" ||
       h.services.some((s) => s.category.toLowerCase() === specialty.toLowerCase());
     const matchFee = h.services.some((s) => s.fee <= maxFee[0]);
-    return matchSearch && matchLocation && matchSpecialty && matchFee;
+    const matchMyLocation = myLocation === "all" || h.location === myLocation;
+    return matchSearch && matchLocation && matchSpecialty && matchFee && matchMyLocation;
   });
 
   const handleSearch = () => setHasSearched(true);
@@ -143,6 +145,47 @@ const Index = () => {
             ))}
           </motion.div>
         </div>
+      </section>
+
+      {/* Near Me */}
+      <section className="container mx-auto px-4 mb-12">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+          <div className="rounded-2xl border bg-card p-6 md:p-8">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                  <Navigation className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-foreground">Find Hospitals Near You</h2>
+                  <p className="text-sm text-muted-foreground">Select your location to see nearby hospitals</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Select value={myLocation} onValueChange={(val) => { setMyLocation(val); setHasSearched(true); }}>
+                  <SelectTrigger className="h-11 w-56">
+                    <MapPin className="mr-2 h-4 w-4 text-primary" />
+                    <SelectValue placeholder="Choose your area" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Locations</SelectItem>
+                    {locations.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                {myLocation !== "all" && (
+                  <Button variant="outline" size="sm" onClick={() => setMyLocation("all")}>Clear</Button>
+                )}
+              </div>
+            </div>
+            {myLocation !== "all" && (
+              <div className="mt-4 pt-4 border-t border-border/50">
+                <p className="text-sm text-muted-foreground">
+                  Showing <span className="font-semibold text-foreground">{filtered.length}</span> hospital{filtered.length !== 1 ? "s" : ""} in <span className="font-semibold text-primary">{myLocation}</span>
+                </p>
+              </div>
+            )}
+          </div>
+        </motion.div>
       </section>
 
       {/* Results */}
