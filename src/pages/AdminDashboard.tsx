@@ -313,9 +313,12 @@ const AdminDashboard = () => {
                             <TableCell>{a.date}</TableCell>
                             <TableCell>{a.time}</TableCell>
                             <TableCell><Badge variant={a.status === "confirmed" ? "default" : "secondary"}>{a.status}</Badge></TableCell>
-                            <TableCell className="text-right space-x-2">
+                            <TableCell className="text-right space-x-1">
                               {a.status !== "confirmed" && <Button size="sm" variant="outline" onClick={() => handleUpdateAppointment(a.id, "confirmed")}>Confirm</Button>}
                               <Button size="sm" variant="ghost" onClick={() => handleUpdateAppointment(a.id, "rescheduled")}>Reschedule</Button>
+                              <Button size="sm" variant="ghost" onClick={() => handleChatWithPatient(a.user_id, a.patient_name)} title="Chat with patient">
+                                <MessageCircle className="h-4 w-4" />
+                              </Button>
                             </TableCell>
                           </TableRow>
                         ))}
