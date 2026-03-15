@@ -130,7 +130,7 @@ const Index = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="mx-auto mt-10 flex items-center justify-center gap-8 text-center"
+            className="mx-auto mt-10 flex items-center justify-center gap-4 sm:gap-8 text-center flex-wrap"
           >
             {[
               { icon: Activity, label: "Verified Hospitals", value: hospitals.length },
@@ -161,9 +161,9 @@ const Index = () => {
                   <p className="text-sm text-muted-foreground">Select your location to see nearby hospitals</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 w-full md:w-auto">
                 <Select value={myLocation} onValueChange={(val) => { setMyLocation(val); setHasSearched(true); }}>
-                  <SelectTrigger className="h-11 w-56">
+                  <SelectTrigger className="h-11 w-full sm:w-56">
                     <MapPin className="mr-2 h-4 w-4 text-primary" />
                     <SelectValue placeholder="Choose your area" />
                   </SelectTrigger>
