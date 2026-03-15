@@ -128,9 +128,9 @@ const HospitalProfile = () => {
                     href={hospital.website_url.startsWith("http") ? hospital.website_url : `https://${hospital.website_url}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-primary hover:underline"
+                    className="flex items-center gap-2 text-primary hover:underline break-all"
                   >
-                    <Globe className="h-4 w-4" /> {hospital.website_url} <ExternalLink className="h-3 w-3" />
+                    <Globe className="h-4 w-4 shrink-0" /> <span className="truncate">{hospital.website_url}</span> <ExternalLink className="h-3 w-3 shrink-0" />
                   </a>
                 )}
               </div>

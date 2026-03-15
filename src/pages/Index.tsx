@@ -130,7 +130,7 @@ const Index = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="mx-auto mt-10 flex items-center justify-center gap-8 text-center"
+            className="mx-auto mt-10 flex items-center justify-center gap-4 sm:gap-8 text-center flex-wrap"
           >
             {[
               { icon: Activity, label: "Verified Hospitals", value: hospitals.length },

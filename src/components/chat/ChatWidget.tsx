@@ -20,7 +20,7 @@ const ChatWidget = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            className="mb-3 w-[360px] h-[500px] rounded-2xl border border-border bg-card shadow-2xl overflow-hidden flex flex-col"
+            className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[360px] h-[70vh] sm:h-[500px] rounded-2xl border border-border bg-card shadow-2xl overflow-hidden flex flex-col"
           >
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-primary/5">
               <div className="flex items-center gap-2">
