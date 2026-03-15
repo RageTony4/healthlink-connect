@@ -38,6 +38,7 @@ const Index = () => {
 
   return (
     <main className="min-h-screen bg-background">
+      <GuidedTour />
       {/* Hero */}
       <section className="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-36">
         {/* Background decorations */}
