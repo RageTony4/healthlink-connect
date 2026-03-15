@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2, ImageIcon, Globe, MessageCircle } from "lucide-react";
+import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2, ImageIcon, Globe, MessageCircle, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import HospitalImageUpload from "@/components/admin/HospitalImageUpload";
 import { useCreateConversation } from "@/hooks/useChat";
@@ -196,13 +196,13 @@ const AdminDashboard = () => {
       </aside>
 
       <div className="flex-1 flex flex-col">
-        <div className="md:hidden flex overflow-x-auto border-b bg-card">
+        <div className="md:hidden flex overflow-x-auto border-b bg-card scrollbar-hide">
           {sideItems.map(({ key, label, icon: Icon }) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm whitespace-nowrap border-b-2 transition-colors ${
+              className={`flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-3 text-[10px] sm:text-sm whitespace-nowrap border-b-2 transition-colors min-w-[60px] ${
                 tab === key ? "border-primary text-primary font-medium" : "border-transparent text-muted-foreground"
               }`}>
-              <Icon className="h-4 w-4" /> {label}
+              <Icon className="h-4 w-4" /> <span className="truncate">{label.split(" ")[0]}</span>
             </button>
           ))}
         </div>
@@ -234,22 +234,30 @@ const AdminDashboard = () => {
                   <Button onClick={openAddService}><Plus className="mr-2 h-4 w-4" /> Add Service</Button>
                 </div>
                 <Card>
-                  <CardContent className="p-0">
+                  <CardContent className="p-0 overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Service</TableHead><TableHead>Category</TableHead><TableHead className="text-right">Fee (KES)</TableHead><TableHead className="text-right">Actions</TableHead>
+                          <TableHead>Service</TableHead>
+                          <TableHead className="hidden sm:table-cell">Category</TableHead>
+                          <TableHead className="text-right">Fee (KES)</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {services.map((s: any) => (
                           <TableRow key={s.id}>
-                            <TableCell className="font-medium">{s.name}</TableCell>
-                            <TableCell><Badge variant="secondary">{s.category}</Badge></TableCell>
-                            <TableCell className="text-right">{s.fee.toLocaleString()}</TableCell>
-                            <TableCell className="text-right space-x-2">
-                              <Button size="sm" variant="ghost" onClick={() => openEditService(s)}><Pencil className="h-4 w-4" /></Button>
-                              <Button size="sm" variant="ghost" onClick={() => handleDeleteService(s.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                            <TableCell className="font-medium text-xs sm:text-sm">
+                              {s.name}
+                              <span className="block sm:hidden text-[10px] text-muted-foreground">{s.category}</span>
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell"><Badge variant="secondary">{s.category}</Badge></TableCell>
+                            <TableCell className="text-right text-xs sm:text-sm">{s.fee.toLocaleString()}</TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-0.5">
+                                <Button size="sm" variant="ghost" onClick={() => openEditService(s)}><Pencil className="h-4 w-4" /></Button>
+                                <Button size="sm" variant="ghost" onClick={() => handleDeleteService(s.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -296,11 +304,16 @@ const AdminDashboard = () => {
               <>
                 <h2 className="text-xl font-bold text-foreground mb-4">Appointments Desk</h2>
                 <Card>
-                  <CardContent className="p-0">
+                  <CardContent className="p-0 overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Patient</TableHead><TableHead>Service</TableHead><TableHead>Date</TableHead><TableHead>Time</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead>
+                          <TableHead>Patient</TableHead>
+                          <TableHead className="hidden sm:table-cell">Service</TableHead>
+                          <TableHead>Date</TableHead>
+                          <TableHead className="hidden md:table-cell">Time</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -308,17 +321,26 @@ const AdminDashboard = () => {
                           <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No appointments yet.</TableCell></TableRow>
                         ) : appointments.map((a: any) => (
                           <TableRow key={a.id}>
-                            <TableCell className="font-medium">{a.patient_name}</TableCell>
-                            <TableCell>{a.service}</TableCell>
-                            <TableCell>{a.date}</TableCell>
-                            <TableCell>{a.time}</TableCell>
-                            <TableCell><Badge variant={a.status === "confirmed" ? "default" : "secondary"}>{a.status}</Badge></TableCell>
-                            <TableCell className="text-right space-x-1">
-                              {a.status !== "confirmed" && <Button size="sm" variant="outline" onClick={() => handleUpdateAppointment(a.id, "confirmed")}>Confirm</Button>}
-                              <Button size="sm" variant="ghost" onClick={() => handleUpdateAppointment(a.id, "rescheduled")}>Reschedule</Button>
-                              <Button size="sm" variant="ghost" onClick={() => handleChatWithPatient(a.user_id, a.patient_name)} title="Chat with patient">
-                                <MessageCircle className="h-4 w-4" />
-                              </Button>
+                            <TableCell className="font-medium text-xs sm:text-sm">
+                              {a.patient_name}
+                              <span className="block sm:hidden text-[10px] text-muted-foreground">{a.service}</span>
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell text-sm">{a.service}</TableCell>
+                            <TableCell className="text-xs sm:text-sm">
+                              {a.date}
+                              <span className="block md:hidden text-[10px] text-muted-foreground">{a.time}</span>
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">{a.time}</TableCell>
+                            <TableCell><Badge variant={a.status === "confirmed" ? "default" : "secondary"} className="text-[10px] sm:text-xs">{a.status}</Badge></TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-0.5">
+                                {a.status !== "confirmed" && <Button size="sm" variant="outline" className="text-xs h-7 px-2" onClick={() => handleUpdateAppointment(a.id, "confirmed")}>
+                                  <span className="hidden sm:inline">Confirm</span><CheckCircle className="h-3.5 w-3.5 sm:hidden" />
+                                </Button>}
+                                <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={() => handleChatWithPatient(a.user_id, a.patient_name)} title="Chat">
+                                  <MessageCircle className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))}

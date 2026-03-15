@@ -26,14 +26,14 @@ const ActivityLogPanel = () => {
   const { data: logs = [], isLoading } = useAllActivityLogs(100, search);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-foreground">Activity Logs</h2>
-        <Badge variant="outline" className="text-xs">{logs.length} entries</Badge>
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg sm:text-xl font-bold text-foreground">Activity Logs</h2>
+        <Badge variant="outline" className="text-xs shrink-0">{logs.length} entries</Badge>
       </div>
 
-      <div className="flex items-center gap-2 max-w-md">
-        <Search className="h-4 w-4 text-muted-foreground" />
+      <div className="flex items-center gap-2">
+        <Search className="h-4 w-4 text-muted-foreground shrink-0" />
         <Input
           placeholder="Search logs..."
           value={search}
@@ -44,7 +44,7 @@ const ActivityLogPanel = () => {
 
       <Card>
         <CardContent className="p-0">
-          <ScrollArea className="h-[600px]">
+          <ScrollArea className="h-[calc(100vh-16rem)] sm:h-[600px]">
             {isLoading ? (
               <div className="p-8 text-center text-muted-foreground text-sm">Loading logs...</div>
             ) : logs.length === 0 ? (
@@ -58,19 +58,19 @@ const ActivityLogPanel = () => {
                   const config = ACTION_CONFIG[log.action] || { icon: Activity, color: "text-muted-foreground", label: log.action };
                   const Icon = config.icon;
                   return (
-                    <div key={log.id} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
-                      <div className={`mt-0.5 rounded-lg bg-muted p-2 ${config.color}`}>
-                        <Icon className="h-4 w-4" />
+                    <div key={log.id} className="flex items-start gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-muted/30 transition-colors">
+                      <div className={`mt-0.5 rounded-lg bg-muted p-1.5 sm:p-2 ${config.color}`}>
+                        <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-medium text-foreground">{(log as any).user_name || "User"}</span>
-                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                          <span className="text-xs sm:text-sm font-medium text-foreground truncate max-w-[120px] sm:max-w-none">{(log as any).user_name || "User"}</span>
+                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0">
                             {config.label}
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground mt-0.5 truncate">{log.description}</p>
-                        <p className="text-xs text-muted-foreground/60 mt-1">
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 line-clamp-2 sm:truncate">{log.description}</p>
+                        <p className="text-[10px] sm:text-xs text-muted-foreground/60 mt-0.5 sm:mt-1">
                           {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
                         </p>
                       </div>
