@@ -18,6 +18,8 @@ import { useNavigate } from "react-router-dom";
 const AdminDashboard = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const createConversation = useCreateConversation();
   const [tab, setTab] = useState<"profile" | "services" | "staff" | "appointments" | "gallery">("profile");
 
   // Fetch hospital for this admin
