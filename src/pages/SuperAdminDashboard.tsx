@@ -257,13 +257,13 @@ const SuperAdminDashboard = () => {
       </aside>
 
       <div className="flex-1 flex flex-col">
-        <div className="md:hidden flex overflow-x-auto border-b bg-card">
+        <div className="md:hidden flex overflow-x-auto border-b bg-card scrollbar-hide">
           {sideItems.map(({ key, label, icon: Icon }) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`flex items-center gap-2 px-3 py-3 text-xs whitespace-nowrap border-b-2 transition-colors ${
+              className={`flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-2.5 sm:px-3 py-2 sm:py-3 text-[10px] sm:text-xs whitespace-nowrap border-b-2 transition-colors min-w-[50px] ${
                 tab === key ? "border-primary text-primary font-medium" : "border-transparent text-muted-foreground"
               }`}>
-              <Icon className="h-4 w-4" /> <span className="hidden sm:inline">{label}</span>
+              <Icon className="h-4 w-4" /> <span className="truncate">{label.split(" ")[0]}</span>
             </button>
           ))}
         </div>
