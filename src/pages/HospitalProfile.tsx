@@ -159,13 +159,13 @@ const HospitalProfile = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="services" className="mt-6">
-          <TabsList className="w-full justify-start bg-muted/50">
-            <TabsTrigger value="services"><Wallet className="mr-1.5 h-4 w-4" /> Services & Fees</TabsTrigger>
-            <TabsTrigger value="staff"><Stethoscope className="mr-1.5 h-4 w-4" /> Staff Directory</TabsTrigger>
+          <TabsList className="w-full justify-start bg-muted/50 overflow-x-auto flex-nowrap">
+            <TabsTrigger value="services" className="text-xs sm:text-sm whitespace-nowrap"><Wallet className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="hidden sm:inline">Services & </span>Fees</TabsTrigger>
+            <TabsTrigger value="staff" className="text-xs sm:text-sm whitespace-nowrap"><Stethoscope className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" /> <span className="hidden sm:inline">Staff </span>Doctors</TabsTrigger>
             {hospital.images.length > 0 && (
-              <TabsTrigger value="gallery"><ImageIcon className="mr-1.5 h-4 w-4" /> Photos</TabsTrigger>
+              <TabsTrigger value="gallery" className="text-xs sm:text-sm whitespace-nowrap"><ImageIcon className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" /> Photos</TabsTrigger>
             )}
-            <TabsTrigger value="contact"><Phone className="mr-1.5 h-4 w-4" /> Contact</TabsTrigger>
+            <TabsTrigger value="contact" className="text-xs sm:text-sm whitespace-nowrap"><Phone className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" /> Contact</TabsTrigger>
           </TabsList>
 
           <TabsContent value="services">
