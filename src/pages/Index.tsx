@@ -9,6 +9,7 @@ import { useHospitals } from "@/hooks/useHospitals";
 import HospitalCard from "@/components/HospitalCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
+import GuidedTour from "@/components/GuidedTour";
 
 const Index = () => {
   const { data: hospitals = [], isLoading } = useHospitals();
@@ -37,6 +38,7 @@ const Index = () => {
 
   return (
     <main className="min-h-screen bg-background">
+      <GuidedTour />
       {/* Hero */}
       <section className="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-36">
         {/* Background decorations */}

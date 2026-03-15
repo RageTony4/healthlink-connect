@@ -25,6 +25,8 @@ import {
 
 const times = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"];
 
+const validateName = (name: string) => /^[a-zA-Z\s'-]{2,100}$/.test(name.trim());
+
 const HospitalProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -37,6 +39,7 @@ const HospitalProfile = () => {
   const [bookService, setBookService] = useState("");
   const [patientName, setPatientName] = useState("");
   const [booking, setBooking] = useState(false);
+  const [nameError, setNameError] = useState("");
 
   if (isLoading) {
     return (
@@ -63,7 +66,18 @@ const HospitalProfile = () => {
       navigate("/auth");
       return;
     }
-    if (!bookDate || !bookTime || !bookService || !patientName.trim()) {
+
+    // Validate name
+    if (!patientName.trim()) {
+      setNameError("Name is required");
+      return;
+    }
+    if (!validateName(patientName)) {
+      setNameError("Please enter a valid name (letters only, 2-100 chars)");
+      return;
+    }
+
+    if (!bookDate || !bookTime || !bookService) {
       toast({ title: "Missing fields", description: "Please fill all booking details.", variant: "destructive" });
       return;
     }
@@ -89,6 +103,7 @@ const HospitalProfile = () => {
     setBookTime("");
     setBookService("");
     setPatientName("");
+    setNameError("");
   };
 
   const featureIcons = [
@@ -277,7 +292,18 @@ const HospitalProfile = () => {
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-sm font-semibold">Your Name</label>
-              <Input value={patientName} onChange={(e) => setPatientName(e.target.value)} placeholder="Enter your name" className="h-11" />
+              <Input
+                value={patientName}
+                onChange={(e) => {
+                  const val = e.target.value.replace(/[^a-zA-Z\s'-]/g, "");
+                  setPatientName(val);
+                  setNameError("");
+                }}
+                placeholder="Enter your name"
+                className={cn("h-11", nameError && "border-destructive")}
+                maxLength={100}
+              />
+              {nameError && <p className="text-sm text-destructive mt-1">{nameError}</p>}
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-semibold">Service</label>
