@@ -27,6 +27,8 @@ interface DoctorBookingDialogProps {
   };
 }
 
+const validateName = (name: string) => /^[a-zA-Z\s'-]{2,100}$/.test(name.trim());
+
 const DoctorBookingDialog = ({ open, onOpenChange, doctor }: DoctorBookingDialogProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -36,6 +38,7 @@ const DoctorBookingDialog = ({ open, onOpenChange, doctor }: DoctorBookingDialog
   const [bookTime, setBookTime] = useState("");
   const [patientName, setPatientName] = useState("");
   const [booking, setBooking] = useState(false);
+  const [nameError, setNameError] = useState("");
 
   const availableDays = availability.map((a) => a.day_of_week);
 
@@ -58,8 +61,18 @@ const DoctorBookingDialog = ({ open, onOpenChange, doctor }: DoctorBookingDialog
       navigate("/auth");
       return;
     }
-    if (!bookDate || !bookTime || !patientName.trim()) {
-      toast({ title: "Missing fields", description: "Please fill all booking details.", variant: "destructive" });
+
+    if (!patientName.trim()) {
+      setNameError("Name is required");
+      return;
+    }
+    if (!validateName(patientName)) {
+      setNameError("Please enter a valid name (letters only, 2-100 chars)");
+      return;
+    }
+
+    if (!bookDate || !bookTime) {
+      toast({ title: "Missing fields", description: "Please select a date and time.", variant: "destructive" });
       return;
     }
     setBooking(true);
@@ -85,6 +98,7 @@ const DoctorBookingDialog = ({ open, onOpenChange, doctor }: DoctorBookingDialog
     setBookDate(undefined);
     setBookTime("");
     setPatientName("");
+    setNameError("");
   };
 
   const availableDayNames = availability.map((a) => getDayName(a.day_of_week));
@@ -114,7 +128,18 @@ const DoctorBookingDialog = ({ open, onOpenChange, doctor }: DoctorBookingDialog
 
           <div>
             <label className="mb-1.5 block text-sm font-semibold">Your Name</label>
-            <Input value={patientName} onChange={(e) => setPatientName(e.target.value)} placeholder="Enter your name" className="h-11" />
+            <Input
+              value={patientName}
+              onChange={(e) => {
+                const val = e.target.value.replace(/[^a-zA-Z\s'-]/g, "");
+                setPatientName(val);
+                setNameError("");
+              }}
+              placeholder="Enter your name"
+              className={cn("h-11", nameError && "border-destructive")}
+              maxLength={100}
+            />
+            {nameError && <p className="text-sm text-destructive mt-1">{nameError}</p>}
           </div>
 
           <div>
