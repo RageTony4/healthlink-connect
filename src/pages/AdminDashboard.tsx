@@ -9,13 +9,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2, ImageIcon, Globe } from "lucide-react";
+import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2, ImageIcon, Globe, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import HospitalImageUpload from "@/components/admin/HospitalImageUpload";
+import { useCreateConversation } from "@/hooks/useChat";
+import { useNavigate } from "react-router-dom";
 
 const AdminDashboard = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const createConversation = useCreateConversation();
   const [tab, setTab] = useState<"profile" | "services" | "staff" | "appointments" | "gallery">("profile");
 
   // Fetch hospital for this admin
@@ -148,6 +152,20 @@ const AdminDashboard = () => {
     await supabase.from("appointments").update({ status } as any).eq("id", id);
     queryClient.invalidateQueries({ queryKey: ["admin-appointments"] });
     toast({ title: status === "confirmed" ? "Appointment Confirmed" : "Marked as Rescheduled" });
+  };
+
+  const handleChatWithPatient = async (patientUserId: string, patientName: string) => {
+    try {
+      await createConversation.mutateAsync({
+        type: "patient_hospital",
+        title: `${(hospital as any).name} ↔ ${patientName}`,
+        participantIds: [patientUserId],
+      });
+      navigate("/messages");
+      toast({ title: `Chat started with ${patientName}` });
+    } catch {
+      toast({ title: "Failed to start chat", variant: "destructive" });
+    }
   };
 
   const sideItems = [
@@ -295,9 +313,12 @@ const AdminDashboard = () => {
                             <TableCell>{a.date}</TableCell>
                             <TableCell>{a.time}</TableCell>
                             <TableCell><Badge variant={a.status === "confirmed" ? "default" : "secondary"}>{a.status}</Badge></TableCell>
-                            <TableCell className="text-right space-x-2">
+                            <TableCell className="text-right space-x-1">
                               {a.status !== "confirmed" && <Button size="sm" variant="outline" onClick={() => handleUpdateAppointment(a.id, "confirmed")}>Confirm</Button>}
                               <Button size="sm" variant="ghost" onClick={() => handleUpdateAppointment(a.id, "rescheduled")}>Reschedule</Button>
+                              <Button size="sm" variant="ghost" onClick={() => handleChatWithPatient(a.user_id, a.patient_name)} title="Chat with patient">
+                                <MessageCircle className="h-4 w-4" />
+                              </Button>
                             </TableCell>
                           </TableRow>
                         ))}

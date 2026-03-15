@@ -7,17 +7,30 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield, Trash2, ScrollText } from "lucide-react";
+import { Building2, Users, CalendarIcon, Search, CheckCircle, XCircle, BarChart3, TrendingUp, Shield, Trash2, ScrollText, Eye, MessageCircle } from "lucide-react";
 import SuperAdminAnalytics from "@/components/SuperAdminAnalytics";
 import ActivityLogPanel from "@/components/ActivityLogPanel";
+import PatientProfileDialog from "@/components/admin/PatientProfileDialog";
+import DeletePatientDialog from "@/components/admin/DeletePatientDialog";
 import { logActivity, LOG_ACTIONS } from "@/hooks/useActivityLog";
+import { useCreateConversation } from "@/hooks/useChat";
+import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
 const SuperAdminDashboard = () => {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"metrics" | "verification" | "roles" | "hospitals" | "logs">("metrics");
+  const navigate = useNavigate();
+  const createConversation = useCreateConversation();
+  const [tab, setTab] = useState<"metrics" | "verification" | "roles" | "hospitals" | "patients" | "logs">("metrics");
   const [roleSearch, setRoleSearch] = useState("");
+  const [patientSearch, setPatientSearch] = useState("");
+  const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ user_id: string; full_name: string } | null>(null);
 
   const { data: hospitals = [] } = useQuery({
     queryKey: ["sa-hospitals"],
@@ -71,6 +84,39 @@ const SuperAdminDashboard = () => {
       }));
     },
     enabled: tab === "roles",
+  });
+
+  // Patient list query
+  const { data: patients = [], isLoading: patientsLoading } = useQuery({
+    queryKey: ["sa-patients", patientSearch],
+    queryFn: async () => {
+      // Get users with patient role
+      const { data: patientRoles } = await supabase.from("user_roles").select("user_id").eq("role", "patient" as any);
+      if (!patientRoles || patientRoles.length === 0) return [];
+
+      const userIds = patientRoles.map((r: any) => r.user_id);
+      let profilesQuery = supabase.from("profiles").select("user_id, full_name, avatar_url, created_at").in("user_id", userIds);
+      if (patientSearch.trim()) {
+        profilesQuery = profilesQuery.ilike("full_name", `%${patientSearch.trim()}%`);
+      }
+      const { data: profiles } = await profilesQuery.order("created_at", { ascending: false }).limit(50);
+
+      // Get appointment counts
+      const patientIds = (profiles || []).map((p: any) => p.user_id);
+      const { data: apptCounts } = await supabase
+        .from("appointments")
+        .select("user_id")
+        .in("user_id", patientIds);
+
+      const countMap: Record<string, number> = {};
+      (apptCounts || []).forEach((a: any) => { countMap[a.user_id] = (countMap[a.user_id] || 0) + 1; });
+
+      return (profiles || []).map((p: any) => ({
+        ...p,
+        appointment_count: countMap[p.user_id] || 0,
+      }));
+    },
+    enabled: tab === "patients",
   });
 
   const verifiedCount = hospitals.filter((h: any) => h.verified).length;
@@ -136,7 +182,6 @@ const SuperAdminDashboard = () => {
   const deleteHospital = async (hospital: any) => {
     if (!window.confirm(`Are you sure you want to permanently remove "${hospital.name}"? This will also delete all associated doctors, services, appointments, and reviews.`)) return;
 
-    // Delete related records first, then the hospital
     await supabase.from("doctors").delete().eq("hospital_id", hospital.id);
     await supabase.from("services").delete().eq("hospital_id", hospital.id);
     await supabase.from("appointments").delete().eq("hospital_id", hospital.id);
@@ -154,9 +199,39 @@ const SuperAdminDashboard = () => {
     toast({ title: `"${hospital.name}" has been removed` });
   };
 
+  const handleDeletePatient = async () => {
+    if (!deleteTarget) return;
+    const { data, error } = await supabase.functions.invoke("delete-patient", {
+      body: { user_id: deleteTarget.user_id },
+    });
+    if (error || (data && data.error)) {
+      toast({ title: "Error deleting patient", description: (data?.error || error?.message), variant: "destructive" });
+      throw new Error("Delete failed");
+    }
+    queryClient.invalidateQueries({ queryKey: ["sa-patients"] });
+    queryClient.invalidateQueries({ queryKey: ["sa-users-roles"] });
+    logActivity("patient_deleted", `Deleted patient "${deleteTarget.full_name}"`, { target_user_id: deleteTarget.user_id });
+    toast({ title: `Patient "${deleteTarget.full_name}" has been deleted` });
+  };
+
+  const handleChatWithPatient = async (patientUserId: string, patientName: string) => {
+    try {
+      const conv = await createConversation.mutateAsync({
+        type: "admin_super",
+        title: `Admin ↔ ${patientName}`,
+        participantIds: [patientUserId],
+      });
+      navigate("/messages");
+      toast({ title: `Chat started with ${patientName}` });
+    } catch {
+      toast({ title: "Failed to start chat", variant: "destructive" });
+    }
+  };
+
   const sideItems = [
     { key: "metrics" as const, label: "Global Metrics", icon: BarChart3 },
     { key: "hospitals" as const, label: "Manage Hospitals", icon: Building2 },
+    { key: "patients" as const, label: "Manage Patients", icon: Users },
     { key: "verification" as const, label: "Hospital Verification", icon: CheckCircle },
     { key: "roles" as const, label: "User Roles", icon: Shield },
     { key: "logs" as const, label: "Activity Logs", icon: ScrollText },
@@ -182,13 +257,13 @@ const SuperAdminDashboard = () => {
       </aside>
 
       <div className="flex-1 flex flex-col">
-        <div className="md:hidden flex border-b bg-card">
+        <div className="md:hidden flex overflow-x-auto border-b bg-card">
           {sideItems.map(({ key, label, icon: Icon }) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm border-b-2 transition-colors ${
+              className={`flex items-center gap-2 px-3 py-3 text-xs whitespace-nowrap border-b-2 transition-colors ${
                 tab === key ? "border-primary text-primary font-medium" : "border-transparent text-muted-foreground"
               }`}>
-              <Icon className="h-4 w-4" /> {label}
+              <Icon className="h-4 w-4" /> <span className="hidden sm:inline">{label}</span>
             </button>
           ))}
         </div>
@@ -201,13 +276,13 @@ const SuperAdminDashboard = () => {
               <>
                 <h2 className="text-xl font-bold text-foreground mb-4">Manage Hospitals</h2>
                 <Card>
-                  <CardContent className="p-0">
+                  <CardContent className="p-0 overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
                           <TableHead>Name</TableHead>
-                          <TableHead>Location</TableHead>
-                          <TableHead>Email</TableHead>
+                          <TableHead className="hidden sm:table-cell">Location</TableHead>
+                          <TableHead className="hidden md:table-cell">Email</TableHead>
                           <TableHead>Status</TableHead>
                           <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
@@ -218,8 +293,8 @@ const SuperAdminDashboard = () => {
                         ) : hospitals.map((h: any) => (
                           <TableRow key={h.id}>
                             <TableCell className="font-medium">{h.name}</TableCell>
-                            <TableCell>{h.location}</TableCell>
-                            <TableCell className="text-sm">{h.email}</TableCell>
+                            <TableCell className="hidden sm:table-cell">{h.location}</TableCell>
+                            <TableCell className="hidden md:table-cell text-sm">{h.email}</TableCell>
                             <TableCell>
                               <Badge variant={h.verified ? "default" : "outline"}>
                                 {h.verified ? "Verified" : "Unverified"}
@@ -227,7 +302,7 @@ const SuperAdminDashboard = () => {
                             </TableCell>
                             <TableCell className="text-right">
                               <Button size="sm" variant="destructive" onClick={() => deleteHospital(h)}>
-                                <Trash2 className="mr-1 h-4 w-4" /> Remove
+                                <Trash2 className="mr-1 h-4 w-4" /> <span className="hidden sm:inline">Remove</span>
                               </Button>
                             </TableCell>
                           </TableRow>
@@ -238,15 +313,91 @@ const SuperAdminDashboard = () => {
                 </Card>
               </>
             )}
+
+            {tab === "patients" && (
+              <>
+                <h2 className="text-xl font-bold text-foreground mb-4">Manage Patients</h2>
+                <div className="mb-4 flex items-center gap-2 max-w-md">
+                  <Search className="h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search patients by name..."
+                    value={patientSearch}
+                    onChange={(e) => setPatientSearch(e.target.value)}
+                    className="flex-1"
+                  />
+                </div>
+                <Card>
+                  <CardContent className="p-0 overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Patient Name</TableHead>
+                          <TableHead className="hidden sm:table-cell">Joined</TableHead>
+                          <TableHead className="hidden md:table-cell">Appointments</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {patientsLoading ? (
+                          <TableRow><TableCell colSpan={4} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                        ) : patients.length === 0 ? (
+                          <TableRow><TableCell colSpan={4} className="text-center py-8 text-muted-foreground">{patientSearch ? "No patients found." : "Search for patients."}</TableCell></TableRow>
+                        ) : patients.map((p: any) => (
+                          <TableRow key={p.user_id}>
+                            <TableCell className="font-medium">{p.full_name || "Unnamed"}</TableCell>
+                            <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
+                              {new Date(p.created_at).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              <Badge variant="secondary">{p.appointment_count}</Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-1">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => { setSelectedPatientId(p.user_id); setProfileOpen(true); }}
+                                  title="View Profile"
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleChatWithPatient(p.user_id, p.full_name || "Patient")}
+                                  title="Chat"
+                                >
+                                  <MessageCircle className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-destructive hover:text-destructive"
+                                  onClick={() => { setDeleteTarget({ user_id: p.user_id, full_name: p.full_name || "Unnamed" }); setDeleteOpen(true); }}
+                                  title="Delete Patient"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+
             {tab === "verification" && (
               <>
                 <h2 className="text-xl font-bold text-foreground mb-4">Hospital Verification</h2>
                 <Card>
-                  <CardContent className="p-0">
+                  <CardContent className="p-0 overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Hospital Name</TableHead><TableHead>Location</TableHead><TableHead>Submitted</TableHead><TableHead>Contact</TableHead><TableHead className="text-right">Actions</TableHead>
+                          <TableHead>Hospital Name</TableHead><TableHead className="hidden sm:table-cell">Location</TableHead><TableHead className="hidden md:table-cell">Submitted</TableHead><TableHead className="hidden md:table-cell">Contact</TableHead><TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -255,12 +406,12 @@ const SuperAdminDashboard = () => {
                         ) : pendingHospitals.map((ph: any) => (
                           <TableRow key={ph.id}>
                             <TableCell className="font-medium">{ph.name}</TableCell>
-                            <TableCell>{ph.location}</TableCell>
-                            <TableCell>{ph.submitted_date}</TableCell>
-                            <TableCell className="text-sm">{ph.email}</TableCell>
+                            <TableCell className="hidden sm:table-cell">{ph.location}</TableCell>
+                            <TableCell className="hidden md:table-cell">{ph.submitted_date}</TableCell>
+                            <TableCell className="hidden md:table-cell text-sm">{ph.email}</TableCell>
                             <TableCell className="text-right space-x-2">
-                              <Button size="sm" onClick={() => approveHospital(ph)}><CheckCircle className="mr-1 h-4 w-4" /> Approve</Button>
-                              <Button size="sm" variant="destructive" onClick={() => rejectHospital(ph)}><XCircle className="mr-1 h-4 w-4" /> Reject</Button>
+                              <Button size="sm" onClick={() => approveHospital(ph)}><CheckCircle className="mr-1 h-4 w-4" /> <span className="hidden sm:inline">Approve</span></Button>
+                              <Button size="sm" variant="destructive" onClick={() => rejectHospital(ph)}><XCircle className="mr-1 h-4 w-4" /> <span className="hidden sm:inline">Reject</span></Button>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -284,7 +435,7 @@ const SuperAdminDashboard = () => {
                   />
                 </div>
                 <Card>
-                  <CardContent className="p-0">
+                  <CardContent className="p-0 overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -345,6 +496,21 @@ const SuperAdminDashboard = () => {
           </motion.div>
         </main>
       </div>
+
+      {/* Patient Profile Dialog */}
+      <PatientProfileDialog
+        userId={selectedPatientId}
+        open={profileOpen}
+        onOpenChange={setProfileOpen}
+      />
+
+      {/* Delete Patient Dialog */}
+      <DeletePatientDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        patientName={deleteTarget?.full_name || ""}
+        onConfirm={handleDeletePatient}
+      />
     </div>
   );
 };
