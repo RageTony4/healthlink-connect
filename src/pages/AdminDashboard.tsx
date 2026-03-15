@@ -9,9 +9,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2, ImageIcon, Globe } from "lucide-react";
+import { Save, Plus, Pencil, Trash2, UserPlus, Users, Stethoscope, CalendarIcon, Settings, Building2, ImageIcon, Globe, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import HospitalImageUpload from "@/components/admin/HospitalImageUpload";
+import { useCreateConversation } from "@/hooks/useChat";
+import { useNavigate } from "react-router-dom";
 
 const AdminDashboard = () => {
   const { user } = useAuth();
