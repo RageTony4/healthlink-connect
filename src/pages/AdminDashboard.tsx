@@ -234,22 +234,30 @@ const AdminDashboard = () => {
                   <Button onClick={openAddService}><Plus className="mr-2 h-4 w-4" /> Add Service</Button>
                 </div>
                 <Card>
-                  <CardContent className="p-0">
+                  <CardContent className="p-0 overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Service</TableHead><TableHead>Category</TableHead><TableHead className="text-right">Fee (KES)</TableHead><TableHead className="text-right">Actions</TableHead>
+                          <TableHead>Service</TableHead>
+                          <TableHead className="hidden sm:table-cell">Category</TableHead>
+                          <TableHead className="text-right">Fee (KES)</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {services.map((s: any) => (
                           <TableRow key={s.id}>
-                            <TableCell className="font-medium">{s.name}</TableCell>
-                            <TableCell><Badge variant="secondary">{s.category}</Badge></TableCell>
-                            <TableCell className="text-right">{s.fee.toLocaleString()}</TableCell>
-                            <TableCell className="text-right space-x-2">
-                              <Button size="sm" variant="ghost" onClick={() => openEditService(s)}><Pencil className="h-4 w-4" /></Button>
-                              <Button size="sm" variant="ghost" onClick={() => handleDeleteService(s.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                            <TableCell className="font-medium text-xs sm:text-sm">
+                              {s.name}
+                              <span className="block sm:hidden text-[10px] text-muted-foreground">{s.category}</span>
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell"><Badge variant="secondary">{s.category}</Badge></TableCell>
+                            <TableCell className="text-right text-xs sm:text-sm">{s.fee.toLocaleString()}</TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-0.5">
+                                <Button size="sm" variant="ghost" onClick={() => openEditService(s)}><Pencil className="h-4 w-4" /></Button>
+                                <Button size="sm" variant="ghost" onClick={() => handleDeleteService(s.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))}
