@@ -9,6 +9,7 @@ import { useHospitals } from "@/hooks/useHospitals";
 import HospitalCard from "@/components/HospitalCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
+import GuidedTour from "@/components/GuidedTour";
 
 const Index = () => {
   const { data: hospitals = [], isLoading } = useHospitals();
