@@ -269,7 +269,7 @@ const HospitalProfile = () => {
 
       {/* Booking Dialog */}
       <Dialog open={bookOpen} onOpenChange={setBookOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Book Physical Visit</DialogTitle>
             <DialogDescription>Schedule a visit to {hospital.name}</DialogDescription>
