@@ -471,7 +471,7 @@ const SuperAdminDashboard = () => {
                             </TableCell>
                             <TableCell className="text-right">
                               <Select onValueChange={(val) => assignRole(user.user_id, val)}>
-                                <SelectTrigger className="w-[160px] ml-auto">
+                                <SelectTrigger className="w-[120px] sm:w-[160px] ml-auto text-xs sm:text-sm">
                                   <SelectValue placeholder="Add role..." />
                                 </SelectTrigger>
                                 <SelectContent>
