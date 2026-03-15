@@ -154,6 +154,20 @@ const AdminDashboard = () => {
     toast({ title: status === "confirmed" ? "Appointment Confirmed" : "Marked as Rescheduled" });
   };
 
+  const handleChatWithPatient = async (patientUserId: string, patientName: string) => {
+    try {
+      await createConversation.mutateAsync({
+        type: "patient_hospital",
+        title: `${(hospital as any).name} ↔ ${patientName}`,
+        participantIds: [patientUserId],
+      });
+      navigate("/messages");
+      toast({ title: `Chat started with ${patientName}` });
+    } catch {
+      toast({ title: "Failed to start chat", variant: "destructive" });
+    }
+  };
+
   const sideItems = [
     { key: "profile" as const, label: "Profile Settings", icon: Settings },
     { key: "services" as const, label: "Services & Fees", icon: Stethoscope },
